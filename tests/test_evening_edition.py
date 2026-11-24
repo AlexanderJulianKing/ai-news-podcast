@@ -1,4 +1,4 @@
-"""Evening edition (2026-10-09): a second weekday show for the drive home.
+"""Evening edition (2026-10-09): a second show for the drive home (Mon-Tue since 2026-11-24).
 
 The morning show's files, ledger entries and history must stay exactly as they were,
 and the evening show must know what the morning show already aired.
@@ -51,11 +51,23 @@ def test_followups_say_this_morning_and_yesterday_evening():
 def test_schedule_runs_morning_daily_and_evening_on_weekdays_only():
     fri, sat = datetime(2026, 10, 9, 15, 50), datetime(2026, 10, 10, 15, 50)
     assert schedule.due_edition(datetime(2026, 10, 10, 4, 5), done=set()) == "morning"
-    assert schedule.due_edition(fri, done={"2026_10_09"}) == "evening"
-    assert schedule.due_edition(fri, done={"2026_10_09", "2026_10_09_pm"}) is None
     assert schedule.due_edition(sat, done={"2026_10_10"}) is None
-    assert schedule.due_edition(datetime(2026, 10, 9, 15, 40), done=set()) is None
-    assert schedule.due_edition(datetime(2026, 10, 9, 17, 5), done=set()) is None   # too late for the drive
+    mon = datetime(2026, 11, 23, 15, 50)
+    assert schedule.due_edition(mon, done={"2026_11_23"}) == "evening"
+    assert schedule.due_edition(mon, done={"2026_11_23", "2026_11_23_pm"}) is None
+    assert schedule.due_edition(datetime(2026, 11, 23, 15, 40), done=set()) is None
+    assert schedule.due_edition(datetime(2026, 11, 23, 17, 5), done=set()) is None   # too late for the drive
+
+
+def test_one_show_a_day_from_wednesday_to_saturday():
+    """Alex, 2026-11-24: evening shows on Monday and Tuesday only; the morning show still runs every day."""
+    from newscaster.prompts import outro_for
+    for day in range(23, 30):                                   # Mon 2026-11-23 .. Sun 2026-11-29
+        evening = schedule.due_edition(datetime(2026, 11, day, 15, 50), done={f"2026_11_{day}"})
+        assert (evening == "evening") == (day in (23, 24))
+        assert schedule.due_edition(datetime(2026, 11, day, 4, 5), done=set()) == "morning"
+        promises_evening = "this evening" in outro_for("morning", today=date(2026, 11, day))
+        assert promises_evening == (day in (23, 24))
 
 
 def test_evening_show_speaks_like_an_evening_show():

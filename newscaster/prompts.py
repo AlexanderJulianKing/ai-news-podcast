@@ -634,12 +634,12 @@ def overview_anchor_prompt(which=None):
 
 
 def outro_for(which=None, today=None):
-    """Weekday mornings point to the evening show; everything else to tomorrow morning."""
+    """Mornings with an evening show to come point to it; everything else to tomorrow morning."""
     from datetime import date
-    from newscaster import edition
+    from newscaster import edition, schedule
     if edition.is_evening(which):
         return EVENING_OUTRO_TEMPLATE
-    if (today or date.today()).weekday() < 5:
+    if schedule.has_evening(today or date.today()):
         return OUTRO_TEMPLATE.replace("I'll see you tomorrow, Alex.", "I'll see you this evening, Alex.")
     return OUTRO_TEMPLATE
 

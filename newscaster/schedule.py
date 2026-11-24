@@ -1,8 +1,9 @@
 """When main2.bash should start a show.
 
 The morning edition starts in the 4 a.m. hour every day. The evening edition starts
-at 3:45 p.m. on weekdays (Alex leaves La Jolla about 5; a run takes about an hour)
-and is skipped once it is too late to be ready for the drive.
+at 3:45 p.m. on Mondays and Tuesdays (Alex leaves La Jolla about 5; a run takes about
+an hour) and is skipped once it is too late to be ready for the drive. It ran every
+weekday from 2026-10-09; Alex cut Wednesday to Friday on 2026-11-24.
 
 `python3 -m newscaster.schedule` prints the edition due now, or nothing. A show
 counts as done once main2.bash writes its started flag, so a failed run is not
@@ -17,7 +18,13 @@ from newscaster import edition
 MORNING_HOUR = 4
 EVENING_START = time(15, 45)
 EVENING_LAST_START = time(17, 0)
+EVENING_DAYS = (0, 1)        # Monday, Tuesday (datetime.weekday numbers)
 FLAG_DIR = "logs"
+
+
+def has_evening(day):
+    """Whether this date gets an evening edition."""
+    return day.weekday() in EVENING_DAYS
 
 
 def started_flag(key):
@@ -29,7 +36,7 @@ def due_edition(now, done):
     today = now.date()
     if now.hour == MORNING_HOUR and edition.episode_key(today, edition.MORNING) not in done:
         return edition.MORNING
-    if (now.weekday() < 5 and EVENING_START <= now.time() < EVENING_LAST_START
+    if (has_evening(today) and EVENING_START <= now.time() < EVENING_LAST_START
             and edition.episode_key(today, edition.EVENING) not in done):
         return edition.EVENING
     return None
