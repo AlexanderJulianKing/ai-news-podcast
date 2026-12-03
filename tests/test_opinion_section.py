@@ -359,3 +359,35 @@ def test_the_review_loop_stops_at_its_backstop(monkeypatch):
                       side_effect=lambda p, system_prompt=None, **_: note if system_prompt == opinion.REVIEWER_PROMPT else revised):
         piece, audit = opinion.review_loop(_PIECE, [], "claim", "November 15, 2026")
     assert audit["stopped"] == "backstop: 2 rounds" and len(audit["rounds"]) == 2
+
+
+def test_a_last_round_that_made_a_passage_less_accurate_is_put_back():
+    """2026-11-29: rounds 1-2 kept the Roundup deal's exit rights hedged; the round-3 reviewer had the writer
+    state one news summary as fact, the backstop ended the loop, and nobody reviewed that last change."""
+    earlier = "The notice went out last spring.\n\nThe agreement lets him reject an award, on conditions nobody has spelled out.\n\nThat sentence is yours to write."
+    final = "The notice went out in the spring.\n\nHe can reject an award only after five years unpaid.\n\nThat sentence is yours to write."
+    asked = []
+
+    def checker(prompt, system_prompt=None, **_):
+        asked.append(prompt)
+        return json.dumps({"restore": [{"n": 2, "why": "the agreement's own words outrank the summary"}]})
+    with patch.object(opinion, "get_llm_response", side_effect=checker):
+        piece, log = opinion.last_look(earlier, final, "EVIDENCE")
+    assert piece.split("\n\n") == ["The notice went out in the spring.",
+                                   "The agreement lets him reject an award, on conditions nobody has spelled out.",
+                                   "That sentence is yours to write."]
+    assert log and "outrank" in log[0]["why"]
+    assert "That sentence is yours to write." not in asked[0].split("CHANGED PASSAGES:")[1]   # only changes are asked about
+
+    # it runs only when the loop stopped on its backstop with the last revision unreviewed
+    with patch.object(opinion, "review_loop", return_value=(final, {"rounds": [{"piece_after": earlier}, {"piece_after": final}],
+                                                                    "stopped": "backstop: 3 rounds"})), \
+         patch.object(opinion, "_check", return_value=[]), \
+         patch.object(opinion, "get_llm_response", side_effect=checker):
+        piece, audit = opinion.reviewed(earlier, [], "claim", "November 29, 2026")
+    assert "on conditions nobody has spelled out" in piece and audit["last_look"]
+    with patch.object(opinion, "review_loop", return_value=(final, {"rounds": [{"piece_after": final}], "stopped": "no blocking notes"})), \
+         patch.object(opinion, "_check", return_value=[]), \
+         patch.object(opinion, "get_llm_response", side_effect=AssertionError("no last look after a clean review")):
+        piece, audit = opinion.reviewed(earlier, [], "claim", "November 29, 2026")
+    assert piece == final

@@ -29,6 +29,7 @@ from newscaster import edition
 from newscaster.llm import get_llm_response
 from newscaster.logging import print_and_write
 from newscaster.prompts import (OPINION_EDITOR_PROMPT as EDITOR_PROMPT, OPINION_GAPS_PROMPT as GAPS_PROMPT,
+                                OPINION_LAST_LOOK_PROMPT as LAST_LOOK_PROMPT,
                                 OPINION_OVERRIDE_PROMPT as OVERRIDE_PROMPT,
                                 OPINION_PITCH_PROMPT as PITCH_PROMPT, OPINION_REVISE_PROMPT as REVISE_PROMPT,
                                 OPINION_REVIEWER_PROMPT as REVIEWER_PROMPT, OPINION_REVISER_PROMPT as REVISER_PROMPT,
@@ -336,12 +337,58 @@ def review_loop(script, followups, claim, formatted_date):
     return script, audit
 
 
+def last_look(earlier, final, evidence):
+    """Check the passages the last review round changed, and put back any it made less accurate.
+
+    2026-11-29: two rounds kept the Roundup deal's exit rights hedged, as the agreement's text required. The
+    third reviewer had the writer state one news summary as fact, the backstop ended the loop there, and
+    that unreviewed change aired as the piece's central claim. Returns (piece, [what was put back]).
+    """
+    import difflib
+    old, new = _paragraphs(earlier), _paragraphs(final)
+    passages = []                                     # (new start, new end, old text, new text)
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag != "replace":
+            continue
+        if i2 - i1 == j2 - j1:
+            passages += [(j1 + k, j1 + k + 1, old[i1 + k], new[j1 + k]) for k in range(j2 - j1)]
+        else:
+            passages.append((j1, j2, "\n\n".join(old[i1:i2]), "\n\n".join(new[j1:j2])))
+    if not passages:
+        return final, []
+    listing = "\n\n".join(f"PASSAGE {n}\nBEFORE: {b}\nAFTER: {a}" for n, (_s, _e, b, a) in enumerate(passages, 1))
+    reply = get_llm_response(f"EVIDENCE:\n{evidence}\n\nCHANGED PASSAGES:\n{listing}",
+                             system_prompt=LAST_LOOK_PROMPT, mode="heavy")
+    log = []
+    for item in _json(reply).get("restore") or []:
+        try:
+            n = int(item.get("n"))
+        except (AttributeError, TypeError, ValueError):
+            continue
+        if 1 <= n <= len(passages) and n not in [entry["n"] for entry in log]:
+            log.append({"n": n, "why": str(item.get("why") or ""), "put_back": passages[n - 1][2], "removed": passages[n - 1][3]})
+    for entry in sorted(log, key=lambda e: -passages[e["n"] - 1][0]):      # from the end, so indexes hold
+        start, end, before, _after = passages[entry["n"] - 1]
+        new[start:end] = before.split("\n\n")
+        print_and_write(f"OPINION last look: put back \"{before[:120]}...\" ({entry['why'][:160]})")
+    return "\n\n".join(new), log
+
+
 def reviewed(script, followups, claim, formatted_date):
     """The review loop, then the faithfulness check on the sentences it changed (one editor round).
     Any failure keeps the piece as it came in."""
     before = script
     try:
         script, audit = review_loop(script, followups, claim, formatted_date)
+        rounds = audit.get("rounds") or []
+        if str(audit.get("stopped") or "").startswith("backstop") and rounds and rounds[-1].get("piece_after") == script:
+            earlier = rounds[-2].get("piece_after") if len(rounds) > 1 else before     # the last version a reviewer read
+            try:
+                script, audit["last_look"] = last_look(earlier or before, script, _evidence(followups))
+                audit["last_look"] = audit["last_look"] or "nothing put back"
+            except Exception as exc:
+                audit["last_look"] = f"failed: {exc!r:.200}"
+                print_and_write(f"OPINION last look failed ({exc!r:.200}); keeping the last round's version")
         if script != before:
             evidence = _evidence(followups)
             late = _on_new_text(_check(script, evidence), before)

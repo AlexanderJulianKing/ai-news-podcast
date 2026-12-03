@@ -775,7 +775,7 @@ Your job is to hand back the piece ready to air: true to the evidence, and as go
    Where a flag is real, fix it in the way that best serves the piece: correct it, attribute it, scale it to what the evidence says, or cut it. Then repair what the fix touches: the transition, the point that sentence was carrying, and any repetition it would create.
 3. Read it whole again and fix what hurts it as a piece: an idea, image, phrase or figure said more times than it earns, including a metaphor brought back as a refrain; a step in the argument that went missing or got muddled; tics and stock phrases that make it sound machine-written. Keep the writer's voice, structure and ending. Most sentences should come through unchanged.
 
-Every fact in your version must come from the evidence, under the same rule the writer had. Add no new facts except from the evidence. Keep the length within ten percent of the draft. Follow the brief's spoken style.
+Every fact in your version must come from the evidence, under the same rule the writer had. Add no new facts except from the evidence. When a point rests on what a document says (an agreement, a law, a ruling, a filing), the document's own words outrank any news summary of it. If the evidence quotes that text only in part, or a summary and the text seem to differ, the piece may claim only what the quoted text shows. A hedged sentence that is accurate beats a confident one the evidence doesn't settle. Keep the length within ten percent of the draft. Follow the brief's spoken style.
 
 Reply in exactly this format:
 SCRIPT:
@@ -805,12 +805,22 @@ Everything else is OPTIONAL: word choice, small rhythm fixes, matters of taste.
 
 Rules:
 - Judge facts only against the EVIDENCE. Your own knowledge ends before most of what this piece covers, so never call a 2025 or 2026 fact wrong because it surprises you; only the evidence can show it's wrong. Check the evidence before you say a sentence is unclear about what it refers to.
+- When a point rests on what a document says (an agreement, a law, a ruling, a filing), the document's own words outrank any news summary of it. If the evidence quotes that text only in part, or a summary and the text seem to differ, the piece may claim only what the quoted text shows. A hedged sentence that is accurate beats a confident one the evidence doesn't settle. Never tell the writer to state a summary as fact in such a case; say the exact text should be looked up.
 - Taking a side is the job. Don't ask for balance the brief doesn't want, or soften the argument.
 - A note the writer already declined comes back only if it is blocking and the writer's reason doesn't answer it; say why.
 - Quote the piece's exact words so the writer can find the spot. Be specific about the fix.
 - At most eight notes, blocking first. Finding nothing blocking is a normal result for a good piece; don't invent problems to have something to say.
 
 Reply with JSON only: {"notes": [{"n": 1, "severity": "blocking", "quote": "<exact words from the piece>", "problem": "<what goes wrong for the listener>", "suggestion": "<the fix>"}]}"""
+
+OPINION_LAST_LOOK_PROMPT = """You are the last check on a Sunday opinion piece before it airs. An editor's final round of notes changed some passages, and nobody has reviewed those changes. Below are the evidence (direct quotes with their pages) and each changed passage, BEFORE and AFTER.
+
+For each passage decide one thing: does AFTER state as fact something the evidence does not establish, or drop a caution the evidence calls for, where BEFORE was accurate? If so, it must be put back. When a point rests on what a document says (an agreement, a law, a ruling, a filing), the document's own words outrank any news summary of it. If the evidence quotes that text only in part, or a summary and the text seem to differ, the piece may claim only what the quoted text shows. A hedged sentence that is accurate beats a confident one the evidence doesn't settle.
+
+Judge only against the EVIDENCE; your own knowledge ends before most of what the piece covers. Changes of wording, rhythm, order or length are not your concern, and when both versions are equally well supported, leave AFTER alone. Putting nothing back is the normal result.
+
+Reply with JSON only: {"restore": [{"n": <passage number>, "why": "<the evidence that decides it, in one sentence>"}]}"""
+
 
 OPINION_REVISER_PROMPT = """You wrote this Sunday opinion piece for "Alex's News", and an editor who had no part in writing it has sent notes. Below are your brief, the claim the piece argues, the evidence you had (direct quotes with their pages), the piece, the editor's notes, and earlier rounds of notes and your answers, if any.
 
@@ -823,6 +833,7 @@ If what comes back still doesn't answer it, cut or rework the sentence rather th
 
 When you revise:
 - Every fact must come from the evidence, under the brief's rule. Add no new facts except from the evidence.
+- When a point rests on what a document says (an agreement, a law, a ruling, a filing), the document's own words outrank any news summary of it. If the evidence quotes that text only in part, or a summary and the text seem to differ, the piece may claim only what the quoted text shows. A hedged sentence that is accurate beats a confident one the evidence doesn't settle. If a note turns on such a text, look the exact words up before you rewrite; if that doesn't settle it, keep the hedge or decline the note.
 - Keep your voice, the argument and the structure; change what the notes touch and what those changes affect, and leave the rest as it is.
 - Keep the brief's spoken style and its length range. Cutting is often the right fix.
 
