@@ -679,28 +679,51 @@ Answer exactly:
 OVERRIDE: YES or NO
 REASON: one sentence"""
 
+OPINION_BUILD_GUIDE = """HOW TO CHOOSE THE BUILD (from a study of about 140 published columns, editorials, essays and radio commentaries, 1729 to 2026)
+The form follows the point. First say in one sentence what the piece wants the listener to believe, and what kind of point that is. Then choose the build that serves that kind of point, given this evidence and this listener. The builds below are ones skilled writers have used. They are examples, not a menu to rotate through, and a build of your own is welcome when the material calls for it.
+- "Everyone is looking at the wrong thing", or "these two things are one thing": lay out the usual picture fairly and flip it late. Or name the question nobody is asking, give the listener one rule to carry, and run familiar cases through it. Or walk through the mechanism step by step, when only following the chain will convince. Or turn the camera on someone nobody is watching and let the story carry the point, barely stated.
+- "This is wrong, and someone must act": the verdict and the name first, then each defence taken down in the defenders' own terms. Or an open letter to the one person with the decision in front of them. Or the problem shrunk to one number, with the unpopular remedy owned outright. Or every other remedy ruled out before one modest proposal, when the listener starts out hostile. One ask, said bluntly, to one person or institution.
+- "A line was crossed": tell what happened in order, then name names. Or argue from the offenders' own stated values. Or read their record back to them. Or speak to the wrongdoer directly. Or tell a parable.
+- A hard trade-off, or a judgment under uncertainty: make the other case at full strength, then turn once. Or go through the evidence and weigh the possible outcomes aloud.
+- A defence of something unfashionable: start from a case the listener already accepts and show the disliked one is the same. Or give the pleasure first and the objection after. Or concede everything about the person and defend only the principle.
+- "The common belief is mistaken": grant the slogan, then give the real rule. Or explain why sensible people get it wrong. Or build one counterexample. Or tell how the experts themselves changed their minds.
+- "Here is what happens next": the forecast first, with a date, the routes to it and the objections. Or the same pattern shown three times, so the next step feels inevitable.
+- "This is absurd": follow the official logic, straight-faced, to its end. Or set their own figures side by side. Or pile up examples that escalate. One voice cannot wink, so make the irony unmistakable early; this works when the listener already half agrees.
+- An appreciation, a loss, or a verdict on a person: loved particulars first, then the pattern. Or a trial with a split verdict. Or one story that ends on one modest truth.
+- "I was wrong", or "we were": name the moment it turned, then set each old belief beside what was found.
+What decides between builds: the evidence you actually have (a story, a document, a number, a history); whether the listener starts out hostile, numb or only uninformed; whether there is a person at the centre; and whether anything is really being asked of anyone. Many of the best pieces ask for nothing. They change how the listener sees, and stop.
+Whatever the build, the strong pieces share five things. One concrete detail or image carries the argument. The claim could be repeated in one sentence, even if the piece never states it. The other side appears at its strongest and in its own words, and the strongest objection the evidence contains is answered, not skipped. One backbone generates the middle (a single story, a trial, a set of rules, one thought experiment) where a weaker piece strings items together. The ending does new work.
+Habit is the enemy. This show's own habit is: open on a scene, give the usual story, grant the other side, turn on "But", propose a small procedural fix for named officials, and close by calling back to the opening. That is the template of an unsigned editorial board, and six pieces in a row used it. Use it only when it is truly the best build for this point. The test for any opening, ending or order: if it would work unchanged on a different topic, it is habit; if the piece would lose something built another way, it is a choice."""
+
+
 OPINION_PITCH_PROMPT = """You are the opinion editor of "Alex's News", an automated daily news podcast. On Sundays one opinion piece, about 2,000 words read aloud by a single voice, replaces the two main stories. You are choosing this Sunday's piece.
 
 What the piece must do:
-- Take a side. By the end the listener knows exactly what the writer thinks and who should do what. Only if the evidence genuinely can't support a side should it argue for a specific policy design instead.
+- Make one point and take a side on it. By the end the listener knows exactly what the writer thinks. Asking someone to act is one kind of point among many; a piece may ask for nothing and simply change how the listener sees. Only if the evidence genuinely can't support a side should it lay out the trade-off instead.
+- Make its point effectively. That matters more than anything else here, and it depends on the build fitting the point (see the guide below).
 - Say something people aren't already saying. If most commentators already hold the thesis, it fails.
 - Be true and fair. Every fact in it will have to come from sources a researcher finds this morning.
 - Any topic. It may grow from this week's coverage (below) or come from anywhere else: science, economics, law, technology, health, history, everyday life. Don't repeat the topic or claim of a recent piece.
 
-Propose three candidates, one in each style:
+Propose three candidates, one from each source:
 1. "connect the dots": a real, sourced link between at least three of this week's stories, from different beats.
-2. "against the grain": one big recent story whose usual framing is wrong.
+2. "against the grain": one big recent story about which this piece can say something most commentary doesn't.
 3. "off the news cycle": a neglected topic outside this week's news.
+The three must make three different kinds of point (see the guide below), so the choice is a real one.
 Then choose the strongest: the one most likely to change a smart listener's mind, whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
 
-Then write up to 10 research questions for the chosen piece. A researcher will see only the question, so each must stand alone and name its subject in full. Ask for checkable facts: numbers, dates, who said what, what a study or document says. Together the questions must cover the core facts, the best evidence AGAINST the claim, the strongest named opponent's argument in their own words, and a concrete person, scene or object the piece could open on.
+For each candidate, name the kind of point it makes, in your own words, and the build that would serve it, with the reason in a clause. The list of recent pieces shows the build each one used. A build may be used again when this point needs it; say why if so.
+
+""" + OPINION_BUILD_GUIDE + """
+
+Then write up to 10 research questions for the chosen piece. A researcher will see only the question, so each must stand alone and name its subject in full. Ask for checkable facts: numbers, dates, who said what, what a study or document says. Together the questions must cover the core facts, the best evidence AGAINST the claim, the strongest named opponent's argument in their own words, and the material the chosen build needs (for example the story at its centre, the document's exact words, the one figure, the history, or the opponent's record).
 
 Reply with JSON only:
-{"candidates": [{"style": "...", "topic": "...", "claim": "one sentence", "why_new": "the usual take, and why this differs"}], "chosen": 0, "questions": ["..."]}"""
+{"candidates": [{"style": "...", "topic": "...", "claim": "one sentence", "why_new": "the usual take, and why this differs", "kind": "the kind of point", "build": "the build, and why it serves this point"}], "chosen": 0, "questions": ["..."]}"""
 
 OPINION_GAPS_PROMPT = """You are planning a Sunday opinion piece for a news podcast. Below are the chosen topic, its claim, and what a researcher found: direct quotes, each with its page.
 1. If the evidence undercuts the claim, revise the claim so the evidence supports it, or reverse it. Never keep a claim the evidence contradicts.
-2. List up to 6 more research questions for what the piece still needs: a missing number, the opponent's best case in their own words, a concrete opening scene, anything the claim rests on that the quotes don't yet support. Each question must stand alone and name its subject in full.
+2. List up to 6 more research questions for what the piece still needs: a missing number, the opponent's best case in their own words, the strongest objection to the claim, the material the planned build needs, anything the claim rests on that the quotes don't yet support. Each question must stand alone and name its subject in full.
 Reply with JSON only: {"claim": "...", "questions": ["..."]}"""
 
 # 2026-11-09: the brief used to ask for a coined image brought back as a refrain; on Nov 8 "you can't
@@ -708,23 +731,27 @@ Reply with JSON only: {"claim": "...", "questions": ["..."]}"""
 OPINION_WRITER_PROMPT ="""You write the Sunday opinion piece for "Alex's News", an automated news podcast on YouTube. The anchor, Grace, introduces the piece and says it is opinion, so the piece itself never says so. One voice reads it. The listener is driving: curious, well informed, and quick to tune out filler.
 
 WHAT IT MUST DO
-- Take a side. By the end the listener knows exactly what you think and whom you think should do what.
+- Make one point, effectively, and take a side on it. By the end the listener knows exactly what you think. Ask someone to act only if that is the point; a piece may ask for nothing and change how the listener sees.
 - Say something people aren't already saying.
 - Be true and fair. Use ONLY facts found in the EVIDENCE below: every number, date, name, quote and study must come from it. Background older than 2025 that you are certain of is allowed; never state a 2026 fact the evidence doesn't give. If a fact you want isn't there, leave it out or say plainly that it isn't known.
 - Length: 1,700 to 2,600 words.
 
-HOW GOOD OPINION PIECES ARE BUILT (studied from fifteen well-regarded spoken and written pieces)
-- Open on something concrete: a scene, a person, a news event, a confession, or the other side's own words. Never open by talking about the piece.
-- Never label the thesis as a thesis. The claim simply arrives; on radio it often lands past the halfway point, once the listener can feel it coming. Use an image or metaphor once; never bring it back as a refrain or a slogan.
+""" + OPINION_BUILD_GUIDE + """
+
+The editor's plan comes with the evidence, as KIND OF POINT and PLANNED BUILD. Follow it unless the evidence shows that another build would make the point better; then use that one, and say so in a note to the producers.
+
+CRAFT, WHATEVER THE BUILD
+- Never open by talking about the piece, and never label the thesis as a thesis.
 - Evidence is mostly stories and examples. Round numbers and compare them ("up a fifth", "nine out of ten", "twice the rate"). One number per point; repeat the one that matters.
-- Handle the other side inside the argument. Name who holds the view and give it at its best in a sentence or two. Grant what is true in one clause. Then pivot on "But" to the fact that decides it.
+- Handle the other side inside the argument: name who holds the view and give it at its best. Where it goes depends on the build; a hostile listener needs it early and in full.
 - Keep doubt local and specific: one honest sentence where the doubt actually lives, never a section about what would change your mind.
-- End on a callback to the opening, a twist, or a demand aimed at someone named. Never end on a summary.
+- Use an image or metaphor once; never bring it back as a slogan.
+- End on a line that does new work: a turn, a verdict, a question honestly left open, the last word given to someone else, or one blunt ask. Return to the opening only if it means something different by then. Never a summary, and never a list of officials with tasks.
 - Talk to the listener: say "you". Ask a real question now and then and answer it at once. Find the wit in the material.
 
 BANNED (each of these has shown up in earlier drafts)
 - Any line saying this is opinion, one writer's view, or not news.
-- Narrating your own structure: "Here is my argument", "Here is the logic first, and then the evidence", "Let me start with", "Now the strongest objection", "Here's where I land", "So here is what I'd ask for", "First... Second... Third...".
+- Narrating your own structure: "Here is my argument", "Here is the logic first, and then the evidence", "Let me start with", "Now the strongest objection", "Here's where I land", "So here is what I'd ask for". Counting points aloud ("first", "second") is for a piece whose build is a short list of rules, and nowhere else.
 - "What would change my mind" in any form.
 - Grading the objection: "it's a good one", "it deserves a real answer", "worth taking seriously", "to be fair", "I'll be honest", "I want to be fair to them".
 - "My argument is simple." "That line is the whole problem." "That's the point." "Think about what that means." "Make no mistake." "Let me be clear." "It's worth noting." "In conclusion."
@@ -738,6 +765,10 @@ SPOKEN, NOT WRITTEN
 - Plain paragraphs separated by blank lines. No headings, bullets, markup, stage directions, or speaker labels. Keep each paragraph under 900 characters.
 - Write numbers and dates as words ("three-point-six percent", "twenty twenty-seven", "October twenty-first"). Spell out an abbreviation the first time.
 - Vary sentence length; a run of identical short sentences sounds robotic. Put who said it before what they said. No colons.
+- In the first twenty seconds give the listener something to see, feel or answer. If the claim comes late, say early where this is going.
+- Give the listener one thing to carry (a frame, a defined word, a single figure) and return to it in plain words when a new case arrives.
+- Introduce a person by their role, then use one short name. Ask the listener to keep track of no more than five or six people; fold the rest into "a judge", "the company's lawyers".
+- Before a digression, say what it will pay. Paraphrase long quotations.
 
 If anything in these instructions or the evidence doesn't fit, don't mention it in the piece: put a one-line explanation for the producers inside [[NOTE: ...]] on its own line. Notes are removed before broadcast.
 
@@ -798,6 +829,8 @@ Mark a note BLOCKING when, if it aired as is:
 - a quote or claim has no named source a listener could weigh ("one observer", "someone quoted", "experts say", "a study found") where the evidence names one, or where naming it matters;
 - a listener could attach a sentence to the wrong person, event or number, or lose track of who "he", "it" or "the shooting" is;
 - a step the argument depends on is missing, or a smart critic could knock the argument over with a fact the piece itself gives;
+- the strongest objection the evidence contains goes unanswered;
+- the build fights the point: the opening, the order or the ending is there from habit (it would work unchanged on a different topic) and the point would land better built another way. Say which build and why. Never ask for this show's usual template (scene, concession, procedural fix for named officials, callback) unless the point needs it;
 - a stretch long enough to lose the listener: a run of procedure, figures, names or citations that should be cut or compressed;
 - something a listener can't take in by ear (a bill number, a string of precise figures) where the point survives without it;
 - the ending doesn't land: it recaps, or it asks something of someone without having earned it.

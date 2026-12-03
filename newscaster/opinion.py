@@ -132,6 +132,17 @@ def _history():
         return []
 
 
+# What every piece before 2026-12-13 used, because the briefs prescribed it; shown to the editor as their build.
+_OLD_BUILD = "scene, the usual story, concession, a procedural fix for named officials, callback to the opening"
+
+
+def _plan(chosen):
+    """The editor's plan for the writer: the kind of point and the build chosen to serve it."""
+    if not (chosen.get("kind") or chosen.get("build")):
+        return ""
+    return f"KIND OF POINT: {chosen.get('kind') or 'not given'}\nPLANNED BUILD: {chosen.get('build') or 'not given'}\n"
+
+
 def _research(questions, formatted_date):
     def one(question):
         try:
@@ -259,9 +270,11 @@ def _review_notes(piece, evidence, declined):
     return [n for n in (_json(reply).get("notes") or []) if isinstance(n, dict)]
 
 
-def _revise(piece, evidence, claim, notes, history, lookups_done):
+def _revise(piece, evidence, claim, notes, history, lookups_done, length_note=""):
     user = (f"THE BRIEF:\n{WRITER_PROMPT}\n\nCLAIM: {claim}\n\nEVIDENCE:\n{evidence}\n\nPIECE:\n{piece}\n\n"
             f"EDITOR'S NOTES:\n{json.dumps(notes, ensure_ascii=False, indent=1)}\n\nEARLIER ROUNDS:\n{history or 'None.'}")
+    if length_note:
+        user += f"\n\n{length_note}"
     if lookups_done:
         user += "\n\nWhat you asked to look up is now in the evidence (the last entries). Revise now; no more lookups."
     return get_llm_response(user, system_prompt=REVISER_PROMPT, mode="heavy")
@@ -319,7 +332,18 @@ def review_loop(script, followups, claim, formatted_date):
                 print_and_write(f"OPINION review: the writer looks up {questions}")
                 followups.extend(_research(questions, formatted_date))
                 reply = _revise(script, _evidence(followups), claim, notes, history, lookups_done=True)
-            script, responses = _parse_revision(reply, script)
+            try:
+                script, responses = _parse_revision(reply, script)
+            except ValueError as exc:
+                if "words for a" not in str(exc):
+                    raise
+                # a revision outside the length limits gets one more try before the round is lost
+                words = len(script.split())
+                print_and_write(f"OPINION review: {exc}; asking once more")
+                reply = _revise(script, _evidence(followups), claim, notes, history, lookups_done=True,
+                                length_note=(f"Your last revision ran to the wrong length ({exc}). Answer the notes again and keep "
+                                             f"the piece between {int(0.7 * words)} and {int(1.15 * words)} words: cut as you fix."))
+                script, responses = _parse_revision(reply, script)
         except Exception as exc:
             audit["stopped"] = f"writer failed: {exc!r:.200}"
             print_and_write(f"OPINION review: {audit['stopped']}; keeping the last version")
@@ -420,9 +444,11 @@ def write_opinion(key, formatted_date):
 
     today = edition.key_date(key) or date.today()
     if "pitch" not in state:
-        recent = "\n".join(f"- {h.get('key')}: {h.get('topic')} — {h.get('claim')}" for h in _history()[-12:]) or "None yet."
+        recent = "\n".join(f"- {h.get('key')}: {h.get('topic')} — {h.get('claim')} [build: {h.get('build') or _OLD_BUILD}]"
+                           for h in _history()[-12:]) or "None yet."
         user = (f"TODAY: {formatted_date}. The piece airs this morning.\n\nTHIS WEEK'S COVERAGE ON THE SHOW:\n"
-                f"{_week_digest(today) or 'Unavailable.'}\n\nRECENT OPINION PIECES (don't repeat):\n{recent}")
+                f"{_week_digest(today) or 'Unavailable.'}\n\nRECENT OPINION PIECES (don't repeat a topic or claim; each "
+                f"one's build is shown):\n{recent}")
         state["pitch"] = _json(get_llm_response(user, system_prompt=PITCH_PROMPT, mode="heavy"))
         save()
     pitch = state["pitch"]
@@ -433,7 +459,7 @@ def write_opinion(key, formatted_date):
         state["followups"] = _research(pitch.get("questions", [])[:10], formatted_date)
         save()
     if "claim" not in state:
-        user = (f"TOPIC: {chosen.get('topic')}\nCLAIM: {chosen.get('claim')}\n\nEVIDENCE:\n"
+        user = (f"TOPIC: {chosen.get('topic')}\nCLAIM: {chosen.get('claim')}\n{_plan(chosen)}\nEVIDENCE:\n"
                 f"{_evidence(state['followups']) or 'None found.'}")
         gaps = _json(get_llm_response(user, system_prompt=GAPS_PROMPT, mode="routine"))
         state["followups"] += _research(gaps.get("questions", [])[:6], formatted_date)
@@ -445,7 +471,8 @@ def write_opinion(key, formatted_date):
         raise RuntimeError("opinion research found no usable evidence")
 
     user = (f"TODAY: {formatted_date}\nTOPIC: {chosen.get('topic')}\nCLAIM: {state['claim']}\n"
-            f"WHY IT ISN'T THE USUAL TAKE: {chosen.get('why_new')}\n\nEVIDENCE (direct quotes with their pages):\n{evidence}")
+            f"WHY IT ISN'T THE USUAL TAKE: {chosen.get('why_new')}\n{_plan(chosen)}\n"
+            f"EVIDENCE (direct quotes with their pages):\n{evidence}")
     title, teaser, script = _parse_piece(get_llm_response(user, system_prompt=WRITER_PROMPT, mode="heavy"))
     words = len(script.split())
     if not 1400 <= words <= 3200:
@@ -485,7 +512,8 @@ def write_opinion(key, formatted_date):
     title = re.sub(r"\s*,\s*", " — ", title)       # the uploader splits this file on commas
     with open(f"episode_titles/{key}.txt", "w", encoding="utf-8") as f:
         f.write(f"Opinion: {title}")
-    history = _history() + [{"key": key, "topic": chosen.get("topic"), "claim": state["claim"], "title": title}]
+    history = _history() + [{"key": key, "topic": chosen.get("topic"), "claim": state["claim"], "title": title,
+                             "kind": chosen.get("kind"), "build": chosen.get("build")}]
     with open(_config.OPINION_HISTORY_PATH, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
     print_and_write(f"OPINION written: {title!r}, {sum(len(p.split()) for p in paragraphs)} words, "

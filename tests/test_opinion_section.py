@@ -391,3 +391,61 @@ def test_a_last_round_that_made_a_passage_less_accurate_is_put_back():
          patch.object(opinion, "get_llm_response", side_effect=AssertionError("no last look after a clean review")):
         piece, audit = opinion.reviewed(earlier, [], "claim", "November 29, 2026")
     assert piece == final
+
+
+def test_the_build_is_chosen_for_the_point_and_remembered(tmp_path, monkeypatch):
+    """2026-12-03: six pieces in a row used one shape (scene, concession, procedural fix for named officials,
+    callback) because the briefs prescribed it. The editor now names the kind of point and the build that
+    serves it, the writer gets that plan, and the history shows past builds so a repeat is a choice."""
+    monkeypatch.chdir(tmp_path)
+    pipeline._ensure_output_dirs()
+    monkeypatch.setattr(opinion._config, "OPINION_REVIEW_ENABLED", False)
+    (tmp_path / opinion._config.OPINION_HISTORY_PATH).write_text(json.dumps(
+        [{"key": "2026_11_29", "topic": "Roundup settlement", "claim": "Ask at diagnosis.", "title": "t"},
+         {"key": "2026_12_06", "topic": "Tea", "claim": "c", "title": "t", "kind": "a defence", "build": "a set of rules"}]))
+    seen = {}
+
+    def llm(prompt, system_prompt=None, mode=None, **kw):
+        if system_prompt == opinion.PITCH_PROMPT:
+            seen["pitch"] = prompt
+            return json.dumps({"candidates": [{"topic": "Antibiotics", "claim": "Pay for readiness.", "why_new": "x",
+                                               "style": "off the news cycle", "kind": "a hard trade-off",
+                                               "build": "the other case at full strength, then one turn"}],
+                               "chosen": 0, "questions": ["How many US deaths from resistant infections?"]})
+        if system_prompt == opinion.WRITER_PROMPT:
+            seen["writer"] = prompt
+        return _fake_llm(prompt, system_prompt=system_prompt, mode=mode, **kw)
+    with patch.object(opinion, "get_llm_response", side_effect=llm), \
+         patch.object(review, "get_llm_response", side_effect=_fake_llm), \
+         patch.object(opinion, "research_with_tools", side_effect=_fake_research), \
+         patch.object(opinion, "faithfulness_flags", return_value=[]):
+        opinion.write_opinion("2026_12_13", "December 13, 2026")
+    assert "KIND OF POINT: a hard trade-off" in seen["writer"]
+    assert "PLANNED BUILD: the other case at full strength, then one turn" in seen["writer"]
+    assert "build: a set of rules" in seen["pitch"]                       # past builds are shown to the editor
+    assert "procedural fix" in seen["pitch"].split("Roundup settlement")[1].split("\n")[0]   # older pieces: the old template
+    last = json.loads((tmp_path / opinion._config.OPINION_HISTORY_PATH).read_text())[-1]
+    assert last["build"] == "the other case at full strength, then one turn" and last["kind"] == "a hard trade-off"
+    for prompt_text in (opinion.PITCH_PROMPT, opinion.WRITER_PROMPT):
+        assert "who should do what" not in prompt_text and "whom you think should do what" not in prompt_text
+
+
+def test_a_revision_that_runs_long_gets_one_more_try(monkeypatch):
+    # 2026-12-03 sample run: the reviser answered seven blocking notes with 2,763 words for a 2,292-word
+    # piece; the length check rejected it, the loop ended, and the piece kept all seven problems.
+    monkeypatch.setattr(opinion._config, "OPINION_REVIEW_MAX_ROUNDS", 1)
+    note = json.dumps({"notes": [{"n": 1, "severity": "blocking", "quote": "Congress", "problem": "p", "suggestion": "s"}]})
+    fixed = _PIECE.replace("Congress", "The Senate", 1)
+    replies = iter(["SCRIPT:\n" + _PIECE + "\n\n" + _PIECE + "\nRESPONSES:\n- note 1: fixed | done",
+                    "SCRIPT:\n" + fixed + "\nRESPONSES:\n- note 1: fixed | done, shorter"])
+    asked = []
+
+    def llm(p, system_prompt=None, **_):
+        if system_prompt == opinion.REVIEWER_PROMPT:
+            return note
+        asked.append(p)
+        return next(replies)
+    with patch.object(opinion, "get_llm_response", side_effect=llm):
+        piece, audit = opinion.review_loop(_PIECE, [], "claim", "November 15, 2026")
+    assert piece == "\n\n".join(opinion._paragraphs(fixed)) and audit["stopped"] == "backstop: 1 rounds"
+    assert len(asked) == 2 and "words" in asked[1].split("EARLIER ROUNDS:")[1]
