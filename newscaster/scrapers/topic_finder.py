@@ -10,7 +10,9 @@ from datetime import date, datetime
 import newscaster.config as _config
 from newscaster import edition, opinion
 from newscaster.logging import print_and_write
-from newscaster.text_utils import _grounded_response_needs_retry, drop_repeated_answer, extract_producer_notes
+from newscaster.text_utils import (
+    _grounded_response_needs_retry, drop_repeated_answer, drop_source_talk, extract_producer_notes,
+)
 from newscaster.prompts import (
     FOLLOW_UP_PROMPT_TEMPLATE,
     CHALLENGING_FOLLOW_UP_PROMPT_TEMPLATE,
@@ -89,10 +91,23 @@ def _today_str():
     return datetime.now().strftime("%B %d, %Y")
 
 
+_ANSWER_LINE = re.compile(r"^[ \t]*(?:#+[ \t]*)?\**[ \t]*Answer[ \t]*:\**[ \t]*(\S.*)$", re.I | re.M)
+
+
 def headline_extractor(response):
-    extraction_prompt = HEADLINE_EXTRACTION_PROMPT + response
-    headline = get_llm_response(response, system_prompt=extraction_prompt)
-    return headline
+    """The headline a pick settled on: its 'Answer: <headline>' line, read directly.
+
+    A small model used to extract it. From 2026-11-13 (light jobs on Haiku) it sometimes answered with
+    chat ("The user's message repeats the same text...") and that became the story's headline on 8 runs:
+    the story lost its brief's links and its match to earlier coverage. All 109 picks in the
+    Oct 30-Dec 3 logs carry an Answer line, so the model is now only the fallback.
+    """
+    found = _ANSWER_LINE.findall(response or "")
+    if found:
+        return found[-1].strip().strip("*").strip()
+    reply = get_llm_response(response, system_prompt=HEADLINE_EXTRACTION_PROMPT)
+    lines = [line.strip().strip("*").strip() for line in (reply or "").splitlines() if line.strip()]
+    return lines[-1] if lines else ""
 
 
 def determine_relevance(topic, result):
@@ -1168,6 +1183,7 @@ def topic_finder(formatted_date):
 
     overview_text = extract_producer_notes(overview_text.replace("*", ""), where=f"{formatted_date2} roundup")
     overview_text = drop_repeated_answer(overview_text, where=f"{formatted_date2} roundup")   # 2026-11-12 pm aired twice
+    overview_text = drop_source_talk(overview_text, where=f"{formatted_date2} roundup")
     print_and_write('\noverview3:', overview_text)
 
     # --- Extract arc tags before stripping ---

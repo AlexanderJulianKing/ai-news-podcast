@@ -199,3 +199,29 @@ def test_the_tagger_sees_each_story_topic_in_brief():
     topic = context.split("Topic: ", 1)[1].split(" | Last covered:", 1)[0]
     assert len(topic) <= 303 and topic.startswith("FINDINGS: Zelenskyy met allies")
     assert "knows about the drone strikes" in context            # what the audience knows stays whole
+
+
+def test_tagger_still_sees_a_story_that_led_three_weeks_ago():
+    """2026-12-02: the SNAP rule led on Nov 10 pm, then led again as a "new" story, because the tagger's
+    list only held arcs covered in the last 14 days. Arcs live 45 days; a story that LED stays listed."""
+    from datetime import timedelta
+    day = lambda n: (date.today() - timedelta(days=n)).strftime("%Y_%m_%d")
+    ledger = {"arcs": {
+        "usda_food_aid_cuts": {
+            "last_covered": day(22) + "_pm", "topic": "USDA proposes narrowing SNAP categorical eligibility",
+            "audience_state": "LONG AUDIENCE STATE " * 50,
+            "episodes": [{"date": day(22) + "_pm", "coverage": "main", "headline": "A proposed SNAP rule could cut food aid"}]},
+        "old_side_story": {
+            "last_covered": day(22), "topic": "A roundup item", "audience_state": "x",
+            "episodes": [{"date": day(22), "coverage": "side", "headline": "Roundup item"}]},
+        "fresh_side_story": {
+            "last_covered": day(3), "topic": "A recent roundup item", "audience_state": "what listeners heard",
+            "episodes": [{"date": day(3), "coverage": "side", "headline": "Recent item"}]},
+    }}
+
+    lines = {line.split("]")[0][6:]: line for line in format_arcs_for_dedup(ledger).split("\n")}
+
+    assert set(lines) == {"usda_food_aid_cuts", "fresh_side_story"}
+    assert "A proposed SNAP rule could cut food aid" in lines["usda_food_aid_cuts"]
+    assert "LONG AUDIENCE STATE" not in lines["usda_food_aid_cuts"]     # older arcs get the short form
+    assert "what listeners heard" in lines["fresh_side_story"]

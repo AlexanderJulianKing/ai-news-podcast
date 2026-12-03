@@ -48,6 +48,35 @@ def drop_repeated_answer(text, where=""):
     return "".join(kept).strip()
 
 
+# Phrases in which a writer talks about its own research material instead of the world.
+_SOURCE_TALK = re.compile(
+    r"\b(?:the )?information available (?:does|did|doesn['\u2019]t|didn['\u2019]t|for this|to this)"
+    r"|\bavailable (?:for|to) this (?:broadcast|program|report|episode)"
+    r"|\bin the (?:information|reporting|material|sources|coverage|announcements?) available\b"
+    r"|\bin the available (?:information|reporting|material|sources|coverage|announcements?)\b"
+    r"|\bthe available (?:information|reporting|material|sources|coverage) (?:does|did|doesn['\u2019]t|didn['\u2019]t)",
+    re.I)
+
+
+def drop_source_talk(text, where=""):
+    """Drop sentences in which the roundup writer describes its own sources.
+
+    2026-12-01: "The vote's outcome has not been announced in the information available for this
+    broadcast." aired, and that evening "the information available does not specify funeral
+    arrangements". Six roundups in five weeks had such a line; each only says what the research lacked.
+    """
+    dropped = []
+
+    def clean(paragraph):
+        sentences = re.split(r"(?<=[.!?])[ \t]+", paragraph)
+        kept = [s for s in sentences if not _SOURCE_TALK.search(s) or dropped.append(s)]
+        return " ".join(kept)
+    parts = re.split(r"(\n[ \t]*\n\s*)", text or "")
+    out = "".join(part if i % 2 else clean(part) for i, part in enumerate(parts))
+    for sentence in dropped:
+        print_and_write(f"SOURCE TALK [{where}]: dropped \"{sentence.strip()}\"")
+    return out.strip()
+
 
 def text_cleaner(text):
     text = text.replace("\u2019", "'")

@@ -269,3 +269,19 @@ def test_roundup_writer_output_said_twice_keeps_one_copy():
     assert "One new story" in drop_repeated_answer(once + "\n\n" + drifted)
     # a normal roundup is untouched
     assert drop_repeated_answer(once) == once
+
+
+def test_roundup_drops_sentences_about_the_writers_own_sources():
+    # 2026-12-01: "...not been announced in the information available for this broadcast." aired, as did
+    # "the information available does not specify funeral arrangements" that evening.
+    from newscaster.text_utils import drop_source_talk
+    roundup = ("Senate Democrats choose their leader Tuesday. Van Hollen says he has fifteen votes. "
+               "The vote’s outcome has not been announced in the information available for this broadcast.\n\n"
+               "Actor Michael Caine has died at age ninety-three. His family has shared the news; the information "
+               "available does not specify funeral arrangements or further details about a public memorial.\n\n"
+               "The system handles the analysis of publicly available information from the internet.")
+    cleaned = drop_source_talk(roundup)
+    assert "information available" not in cleaned and "for this broadcast" not in cleaned
+    assert "Van Hollen says he has fifteen votes." in cleaned and "died at age ninety-three." in cleaned
+    assert "publicly available information from the internet." in cleaned      # ordinary use is untouched
+    assert cleaned.count("\n\n") == 2

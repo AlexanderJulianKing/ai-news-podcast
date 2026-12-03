@@ -144,3 +144,23 @@ def test_merge_shortlists_does_not_merge_unrelated_events_that_share_a_date_tail
         "The Kennedy Center board voted to close the venue today, September 15, 2026",
     ]
     assert _merge_shortlists(national, [], limit=13) == national
+
+
+def test_headline_is_read_from_the_answer_line_without_asking_a_model(monkeypatch):
+    """Since 2026-11-13 the extraction model answered with chat on 8 runs ("The user's message repeats
+    the same text...") and that text became the story's headline. Every pick ends in 'Answer: <headline>'."""
+    from newscaster.scrapers import topic_finder
+
+    def no_model(*a, **k):
+        raise AssertionError("no model call is needed when the pick has an Answer line")
+    monkeypatch.setattr(topic_finder, "get_llm_response", no_model)
+    pick = ("# Pick: School lunch rules (Brief 13)\n\n## Why not the others\n- Answer: not this line, it is mid-list\n\n"
+            "**Answer:** The Trump administration proposed new school lunch rules.\n")
+    assert topic_finder.headline_extractor(pick) == "The Trump administration proposed new school lunch rules."
+
+    # No Answer line: ask the model, but never accept a chatty multi-paragraph reply as a headline.
+    chat = ("The user's message repeats the same text and ends with an \"Answer\" line.\n\n"
+            "Proposed federal school lunch rules would define ultraprocessed food")
+    monkeypatch.setattr(topic_finder, "get_llm_response", lambda *a, **k: chat)
+    assert topic_finder.headline_extractor("I pick the school lunch story.") == \
+        "Proposed federal school lunch rules would define ultraprocessed food"

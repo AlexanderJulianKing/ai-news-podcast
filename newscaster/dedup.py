@@ -70,8 +70,23 @@ def prune_ledger(ledger: dict) -> dict:
 _TOPIC_CHARS = 300
 
 
-def format_arcs_for_dedup(ledger: dict, window_days: int = 14) -> str:
-    """Format active arcs for the repetition remover prompt."""
+def _led_within(arc: dict, today, days: int) -> bool:
+    for episode in arc.get("episodes") or []:
+        if episode.get("coverage") == "main":
+            led = key_date(str(episode.get("date") or ""))
+            if led is not None and (today - led).days <= days:
+                return True
+    return False
+
+
+def format_arcs_for_dedup(ledger: dict, window_days: int = 14, led_window_days: int = ARC_EXPIRY_DAYS) -> str:
+    """Format active arcs for the repetition remover prompt.
+
+    Lists every arc covered in the last `window_days`, plus, in a short form, any arc that LED the show
+    within `led_window_days`. 2026-12-02: with only the 14-day list, the SNAP rule that led on Nov 10 pm
+    came back as a "new" lead (as did Google's school AI and the Congo Ebola outbreak), each under a
+    second arc with no memory of the first.
+    """
     today = date.today()
     lines = []
     for slug, arc in ledger.get("arcs", {}).items():
@@ -79,7 +94,10 @@ def format_arcs_for_dedup(ledger: dict, window_days: int = 14) -> str:
         if not last_covered:
             continue
         last_date = key_date(last_covered)
-        if last_date is None or (today - last_date).days > window_days:
+        if last_date is None:
+            continue
+        older = (today - last_date).days > window_days
+        if older and not _led_within(arc, today, led_window_days):
             continue
         audience_state = arc.get("audience_state", "")
         # Topics often hold a whole research write-up (up to 5,500 characters); the tagger needs only what
@@ -100,10 +118,9 @@ def format_arcs_for_dedup(ledger: dict, window_days: int = 14) -> str:
             f"{episode_date}: {headline[:140]}"
             for episode_date, headline in recent_main[-5:]
         ) or "none"
-        line = (
-            f"[ARC: {slug}] Topic: {topic} | Last covered: {last_covered} | "
-            f"Recent main coverage: {recent_main_text} | Audience knows: {audience_state}"
-        )
+        line = f"[ARC: {slug}] Topic: {topic} | Last covered: {last_covered} | Recent main coverage: {recent_main_text}"
+        if not older:   # the older, led arcs keep the list short: what the story is and when it led
+            line += f" | Audience knows: {audience_state}"
         lines.append(line)
     return "\n".join(lines)
 

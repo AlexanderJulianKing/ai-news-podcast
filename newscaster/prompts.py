@@ -181,6 +181,9 @@ OVERVIEW_ANCHOR_PROMPT = (
     'a total length: write however many words the stories actually need. If a story is marked UNVERIFIED, '
     'or its brief has no findings, leave it out of the broadcast entirely rather than mentioning it '
     'vaguely. Never substitute a joke or a turn of phrase for a fact you do not have. '
+    # 2026-12-01: "has not been announced in the information available for this broadcast" aired.
+    "Never talk about your own material ('the information available', 'the reporting provided') or list "
+    "what it lacks. If a result was not known yet, say it was not known by airtime, or leave the point out. "
     # 2026-09-25: the roundup told a follow-up to the previous day's lead (the OpenAI agent
     # that breached an Australian government portal) as "an investigation into a security incident".
     'Some stories carry a FOLLOW-UP note: the show covered a related story before, under the headline the '
