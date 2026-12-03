@@ -693,6 +693,7 @@ The form follows the point. First say in one sentence what the piece wants the l
 - "I was wrong", or "we were": name the moment it turned, then set each old belief beside what was found.
 What decides between builds: the evidence you actually have (a story, a document, a number, a history); whether the listener starts out hostile, numb or only uninformed; whether there is a person at the centre; and whether anything is really being asked of anyone. Many of the best pieces ask for nothing. They change how the listener sees, and stop.
 Whatever the build, the strong pieces share five things. One concrete detail or image carries the argument. The claim could be repeated in one sentence, even if the piece never states it. The other side appears at its strongest and in its own words, and the strongest objection the evidence contains is answered, not skipped. One backbone generates the middle (a single story, a trial, a set of rules, one thought experiment) where a weaker piece strings items together. The ending does new work.
+Substance comes before form. Every charge, objection or opposing view the piece takes up must be one that serious, informed people actually press, in its strongest version. Knocking down a weak one proves nothing and spends the listener's patience. "He profits from the system he criticises" is not a charge: taking part in a system while arguing to change it is not hypocrisy. Never pad a build to fill its frame. If a trial has one real charge, try that one; if a rule fits two cases, run two.
 Habit is the enemy. This show's own habit is: open on a scene, give the usual story, grant the other side, turn on "But", propose a small procedural fix for named officials, and close by calling back to the opening. That is the template of an unsigned editorial board, and six pieces in a row used it. Use it only when it is truly the best build for this point. The test for any opening, ending or order: if it would work unchanged on a different topic, it is habit; if the piece would lose something built another way, it is a choice."""
 
 
@@ -701,6 +702,7 @@ OPINION_PITCH_PROMPT = """You are the opinion editor of "Alex's News", an automa
 What the piece must do:
 - Make one point and take a side on it. By the end the listener knows exactly what the writer thinks. Asking someone to act is one kind of point among many; a piece may ask for nothing and simply change how the listener sees. Only if the evidence genuinely can't support a side should it lay out the trade-off instead.
 - Make its point effectively. That matters more than anything else here, and it depends on the build fitting the point (see the guide below).
+- Argue with real opposition. Whatever the piece attacks, defends or weighs must be a position serious, informed people actually hold, at its strongest. A claim that only beats a weak version of the other side is not worth a Sunday.
 - Say something people aren't already saying. If most commentators already hold the thesis, it fails.
 - Be true and fair. Every fact in it will have to come from sources a researcher finds this morning.
 - Any topic. It may grow from this week's coverage (below) or come from anywhere else: science, economics, law, technology, health, history, everyday life. Don't repeat the topic or claim of a recent piece.
@@ -830,6 +832,7 @@ Mark a note BLOCKING when, if it aired as is:
 - a listener could attach a sentence to the wrong person, event or number, or lose track of who "he", "it" or "the shooting" is;
 - a step the argument depends on is missing, or a smart critic could knock the argument over with a fact the piece itself gives;
 - the strongest objection the evidence contains goes unanswered;
+- the piece spends its time on a weak charge, objection or opponent that no serious, informed person would press (for example "he criticises the system but takes part in it"), or pads its build with such material to fill the frame. Say what the strong version is, or that the section should go. This matters more than any note about form;
 - the build fights the point: the opening, the order or the ending is there from habit (it would work unchanged on a different topic) and the point would land better built another way. Say which build and why. Never ask for this show's usual template (scene, concession, procedural fix for named officials, callback) unless the point needs it;
 - a stretch long enough to lose the listener: a run of procedure, figures, names or citations that should be cut or compressed;
 - something a listener can't take in by ear (a bill number, a string of precise figures) where the point survives without it;
