@@ -705,14 +705,12 @@ What the piece must do:
 - Argue with real opposition. Whatever the piece attacks, defends or weighs must be a position serious, informed people actually hold, at its strongest. A claim that only beats a weak version of the other side is not worth a Sunday.
 - Say something people aren't already saying. If most commentators already hold the thesis, it fails.
 - Be true and fair. Every fact in it will have to come from sources a researcher finds this morning.
-- Any topic. It may grow from this week's coverage (below) or come from anywhere else: science, economics, law, technology, health, history, everyday life. Don't repeat the topic or claim of a recent piece.
+- Be about something that matters. Don't repeat the topic or claim of a recent piece.
 
-Propose three candidates, one from each source:
-1. "connect the dots": a real, sourced link between at least three of this week's stories, from different beats.
-2. "against the grain": one big recent story about which this piece can say something most commentary doesn't.
-3. "off the news cycle": a neglected topic outside this week's news.
-The three must make three different kinds of point (see the guide below), so the choice is a real one.
-Then choose the strongest: the one most likely to change a smart listener's mind, whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
+START FROM THE WEEK. Read this week's coverage (below) and ask what a smart listener most wants argued about: the stories with the most at stake, where power, money, lives or the law are changing, and that people will still be arguing about next week. The piece is usually about one of those, or about a real link between several of them. A clever take on a small story loses to a sound take on a big one: stakes come first, novelty of the angle second. A topic from outside the week's news is allowed only when it plainly matters more than anything that happened this week.
+
+Propose three candidates on three different topics, at least two of them from this week's biggest stories. Label each one's source as "this week" (one story), "connect the dots" (a real, sourced link between stories from different beats) or "off the news cycle". The three must make three different kinds of point (see the guide below), so the choice is a real one.
+Then choose: the one on the most important topic where the piece can say something true that the listener hasn't already heard, and whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
 
 For each candidate, name the kind of point it makes, in your own words, and the build that would serve it, with the reason in a clause. The list of recent pieces shows the build each one used. A build may be used again when this point needs it; say why if so.
 
@@ -721,7 +719,7 @@ For each candidate, name the kind of point it makes, in your own words, and the 
 Then write up to 10 research questions for the chosen piece. A researcher will see only the question, so each must stand alone and name its subject in full. Ask for checkable facts: numbers, dates, who said what, what a study or document says. Together the questions must cover the core facts, the best evidence AGAINST the claim, the strongest named opponent's argument in their own words, and the material the chosen build needs (for example the story at its centre, the document's exact words, the one figure, the history, or the opponent's record).
 
 Reply with JSON only:
-{"candidates": [{"style": "...", "topic": "...", "claim": "one sentence", "why_new": "the usual take, and why this differs", "kind": "the kind of point", "build": "the build, and why it serves this point"}], "chosen": 0, "questions": ["..."]}"""
+{"candidates": [{"style": "this week | connect the dots | off the news cycle", "stakes": "what is at stake and for whom, in one line", "topic": "...", "claim": "one sentence", "why_new": "the usual take, and why this differs", "kind": "the kind of point", "build": "the build, and why it serves this point"}], "chosen": 0, "questions": ["..."]}"""
 
 OPINION_GAPS_PROMPT = """You are planning a Sunday opinion piece for a news podcast. Below are the chosen topic, its claim, and what a researcher found: direct quotes, each with its page.
 1. If the evidence undercuts the claim, revise the claim so the evidence supports it, or reverse it. Never keep a claim the evidence contradicts.

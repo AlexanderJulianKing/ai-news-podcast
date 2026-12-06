@@ -40,7 +40,9 @@ from newscaster.review import faithfulness_flags, rule_on_flags
 from newscaster.text_utils import extract_producer_notes
 
 SLOT = 0
-_SENT = re.compile(r"(?<=[.!?])\s+")
+# A sentence ends at . ! or ?, but not after "U.S." or a title like "Dr." (on Dec 5 "Government records show U.S." was all the pitch saw of one story).
+_SENT = re.compile(r"(?<!\b[A-Z]\.[A-Z]\.)(?<!\b(?:Mr|Ms|Dr|Jr|St)\.)(?<=[.!?])\s+")
+_GREETING = re.compile(r"^(good (morning|evening|afternoon)|hello|welcome)\b", re.I)
 
 # Phrases from the 2026-10-22 samples that real opinion writers never use (opinion/BRIEF_v2.md).
 _BANNED = [
@@ -112,8 +114,11 @@ def _week_digest(today, days=7, max_chars=24000):
             for path in sorted(glob.glob(f"output_scripts/{key}_segment_*.txt")):
                 if not edition.belongs_to(path, key):
                     continue
-                first = open(path, encoding="utf-8").read().split("\n")[0].split(":", 1)[-1].strip()
-                items.append("MAIN: " + " ".join(_SENT.split(first)[:2]))
+                # The anchor's opening plus the reporter's first answer, without greetings: "Good morning." used to
+                # take one of the two sentences, so the Dec 3 population story read only "has only moved ... up".
+                spoken = [ln.split(":", 1)[-1].strip() for ln in open(path, encoding="utf-8").read().split("\n") if ln.strip()]
+                sents = [x for x in _SENT.split(" ".join(spoken[:2])) if x and not _GREETING.match(x)]
+                items.append("MAIN: " + " ".join(sents[:4]))
             path = f"output_scripts/{key}_overview.txt"
             if os.path.exists(path):
                 for para in open(path, encoding="utf-8").read().split("\n"):

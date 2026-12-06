@@ -449,3 +449,20 @@ def test_a_revision_that_runs_long_gets_one_more_try(monkeypatch):
         piece, audit = opinion.review_loop(_PIECE, [], "claim", "November 15, 2026")
     assert piece == "\n\n".join(opinion._paragraphs(fixed)) and audit["stopped"] == "backstop: 1 rounds"
     assert len(asked) == 2 and "words" in asked[1].split("EARLIER ROUNDS:")[1]
+
+
+def test_the_pitch_sees_what_each_story_was_about_on_every_day(tmp_path, monkeypatch):
+    """2026-12-05: "Good morning." used up one of the two sentences the pitch saw of a main story, and a
+    roundup item was cut at "U.S.", so the week's big news reached the pitch as fragments."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "output_scripts").mkdir()
+    (tmp_path / "output_scripts" / "2026_12_03_segment_1.txt").write_text(
+        "Grace: Good morning. For generations, America's population has only moved up. "
+        "A new analysis says this could be the year that changes.\nEthan: Thanks, Grace.\n", encoding="utf-8")
+    (tmp_path / "output_scripts" / "2026_12_04_overview.txt").write_text(
+        "Government records show U.S. immigration agents held more than eight hundred pregnant women last year.\n",
+        encoding="utf-8")
+    digest = opinion._week_digest(date(2026, 12, 6))
+    assert "## 2026_12_03" in digest and "## 2026_12_04" in digest
+    assert "this could be the year that changes" in digest
+    assert "held more than eight hundred pregnant women" in digest
