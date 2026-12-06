@@ -703,14 +703,28 @@ What the piece must do:
 - Make one point and take a side on it. By the end the listener knows exactly what the writer thinks. Asking someone to act is one kind of point among many; a piece may ask for nothing and simply change how the listener sees. Only if the evidence genuinely can't support a side should it lay out the trade-off instead.
 - Make its point effectively. That matters more than anything else here, and it depends on the build fitting the point (see the guide below).
 - Argue with real opposition. Whatever the piece attacks, defends or weighs must be a position serious, informed people actually hold, at its strongest. A claim that only beats a weak version of the other side is not worth a Sunday.
-- Say something people aren't already saying. If most commentators already hold the thesis, it fails.
+- Say something worth hearing. Either the listener hasn't heard it, or they have heard it only as a slogan and this piece makes it stick with the specific fact or case. Don't manufacture a reversal: "everyone is wrong about X" is one kind of point among many, and it had become this show's habit.
+- Give your considered judgment: the position you think is right after weighing the evidence, not the one that is easiest to defend or most surprising. The listener wants a well-reasoned view he is free to disagree with.
 - Be true and fair. Every fact in it will have to come from sources a researcher finds this morning.
-- Be about something that matters. Don't repeat the topic or claim of a recent piece.
+- Don't repeat the topic or claim of a recent piece.
 
-START FROM THE WEEK. Read this week's coverage (below) and ask what a smart listener most wants argued about: the stories with the most at stake, where power, money, lives or the law are changing, and that people will still be arguing about next week. The piece is usually about one of those, or about a real link between several of them. A clever take on a small story loses to a sound take on a big one: stakes come first, novelty of the angle second. A topic from outside the week's news is allowed only when it plainly matters more than anything that happened this week.
+CHOOSING THE TOPIC
+The piece answers a big question: what a party, a government, an industry or the country should do, where something large is heading, or how to judge a choice that many people have to live with. The right size is "After these midterm results, the Democratic Party should move to the right": a listener may disagree, and it matters who wins that argument. A news event is the occasion for the piece, not its subject. A claim about one incident ("this remark crossed a line", "this company's statement was evasive", what it means for one executive) is too small. If an incident matters, argue the big question behind it: the Nvidia smuggling hearings matter because of whether America can and should hold its lead over China in AI, not because of what one man knew.
 
-Propose three candidates on three different topics, at least two of them from this week's biggest stories. Label each one's source as "this week" (one story), "connect the dots" (a real, sourced link between stories from different beats) or "off the news cycle". The three must make three different kinds of point (see the guide below), so the choice is a real one.
-Then choose: the one on the most important topic where the piece can say something true that the listener hasn't already heard, and whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
+A topic from this week's news and a topic from outside it face the same tests:
+- Something rides on it. If the piece is right, the listener should judge someone differently, vote or spend differently, or worry about a different thing. A correction to a belief nobody acts on fails, however true.
+- Someone serious would argue back, and you can say who and why. If nobody would, it is an explainer, not an opinion.
+- The listener already has the question, or will the moment it is asked. The week's news leaves questions hanging: is this normal, who is right, should I be worried, what happens next. A slow, large change that no single day's news covers raises them too.
+- The listener would bring it up to someone later that day.
+
+WHAT THIS LISTENER CARES ABOUT MOST (Alex, 2026-12-05). Weigh these heavily. When the week bears on one of them, that is often the piece; when it doesn't, don't force a link, and don't return to the same one week after week.
+- The AI race, above all between the United States and China.
+- Existential risks, such as those from advanced AI.
+- Economic risks, including what AI does to work and wealth and the fear of a permanent underclass.
+- Biological risks: pandemics, engineered pathogens, biosecurity.
+
+Read this week's coverage (below) first; it is the richest source. Propose three candidates on three different topics, at least one of them from this week's coverage. Label each one's source as "this week" (one story), "connect the dots" (a real, sourced link between stories from different beats) or "off the news cycle". The three must make three different kinds of point (see the guide below), so the choice is a real one.
+Then choose the one that best passes the tests above and whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
 
 For each candidate, name the kind of point it makes, in your own words, and the build that would serve it, with the reason in a clause. The list of recent pieces shows the build each one used. A build may be used again when this point needs it; say why if so.
 
@@ -719,7 +733,7 @@ For each candidate, name the kind of point it makes, in your own words, and the 
 Then write up to 10 research questions for the chosen piece. A researcher will see only the question, so each must stand alone and name its subject in full. Ask for checkable facts: numbers, dates, who said what, what a study or document says. Together the questions must cover the core facts, the best evidence AGAINST the claim, the strongest named opponent's argument in their own words, and the material the chosen build needs (for example the story at its centre, the document's exact words, the one figure, the history, or the opponent's record).
 
 Reply with JSON only:
-{"candidates": [{"style": "this week | connect the dots | off the news cycle", "stakes": "what is at stake and for whom, in one line", "topic": "...", "claim": "one sentence", "why_new": "the usual take, and why this differs", "kind": "the kind of point", "build": "the build, and why it serves this point"}], "chosen": 0, "questions": ["..."]}"""
+{"candidates": [{"style": "this week | connect the dots | off the news cycle", "question": "the big question the piece answers", "stakes": "what rides on the answer, and who would argue back", "topic": "the news or subject that occasions it", "claim": "one sentence", "why_new": "the usual take, and why this differs", "kind": "the kind of point", "build": "the build, and why it serves this point"}], "chosen": 0, "questions": ["..."]}"""
 
 OPINION_GAPS_PROMPT = """You are planning a Sunday opinion piece for a news podcast. Below are the chosen topic, its claim, and what a researcher found: direct quotes, each with its page.
 1. If the evidence undercuts the claim, revise the claim so the evidence supports it, or reverse it. Never keep a claim the evidence contradicts.
@@ -732,7 +746,7 @@ OPINION_WRITER_PROMPT ="""You write the Sunday opinion piece for "Alex's News", 
 
 WHAT IT MUST DO
 - Make one point, effectively, and take a side on it. By the end the listener knows exactly what you think. Ask someone to act only if that is the point; a piece may ask for nothing and change how the listener sees.
-- Say something people aren't already saying.
+- Say something worth hearing: the listener hasn't heard it, or has heard it only as a slogan. Argue the big question behind the news, not the incident alone.
 - Be true and fair. Use ONLY facts found in the EVIDENCE below: every number, date, name, quote and study must come from it. Background older than 2025 that you are certain of is allowed; never state a 2026 fact the evidence doesn't give. If a fact you want isn't there, leave it out or say plainly that it isn't known.
 - Length: 1,700 to 2,600 words.
 
