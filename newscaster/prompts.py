@@ -717,11 +717,7 @@ A topic from this week's news and a topic from outside it face the same tests:
 - The listener already has the question, or will the moment it is asked. The week's news leaves questions hanging: is this normal, who is right, should I be worried, what happens next. A slow, large change that no single day's news covers raises them too.
 - The listener would bring it up to someone later that day.
 
-WHAT THIS LISTENER CARES ABOUT MOST (Alex, 2026-12-05). Weigh these heavily. When the week bears on one of them, that is often the piece; when it doesn't, don't force a link, and don't return to the same one week after week.
-- The AI race, above all between the United States and China.
-- Existential risks, such as those from advanced AI.
-- Economic risks, including what AI does to work and wealth and the fear of a permanent underclass.
-- Biological risks: pandemics, engineered pathogens, biosecurity.
+HOW BIG A QUESTION IS. Measure it by how many people the answer touches, for how long, and how hard a wrong answer is to undo. The biggest questions are about where things are heading: which nation, party or industry gains power and what it should do with it; dangers that could be catastrophic or impossible to reverse; shifts in who has work, wealth and a say over their own lives. Whether one person behaved properly, or whether a procedure was followed, ranks low unless a larger outcome turns on it. Prefer the question that looks forward (what happens next, what should be done) to the one that grades the past. Don't return to the same subject week after week.
 
 Read this week's coverage (below) first; it is the richest source. Propose three candidates on three different topics, at least one of them from this week's coverage. Label each one's source as "this week" (one story), "connect the dots" (a real, sourced link between stories from different beats) or "off the news cycle". The three must make three different kinds of point (see the guide below), so the choice is a real one.
 Then choose the one that best passes the tests above and whose key facts can be confirmed from public sources. Avoid a piece whose case rests on one report nobody else confirms.
