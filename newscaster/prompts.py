@@ -522,9 +522,11 @@ OVERVIEW_AUDIENCE_LEARNED_PROMPT = (
     "You are extracting what the audience learned from the side stories covered in today's news overview.\n\n"
     "Here are the individual research briefs for each side story:\n"
     "{side_story_briefs}\n\n"
-    "For each story, extract the key facts the audience learned.\n\n"
+    "For each story, extract the key facts the audience learned. Some stories list what listeners "
+    "already knew from earlier coverage; for every story, also write an updated summary of everything "
+    "listeners now know about it: what they already knew plus today's facts. Keep the earlier facts.\n\n"
     "Respond with valid JSON only, no markdown:\n"
-    '[{{"headline": "...", "learned": ["fact 1", "fact 2", ...]}}, ...]'
+    '[{{"headline": "...", "learned": ["fact 1", "fact 2", ...], "state": "Updated summary of everything listeners know..."}}, ...]'
 )
 
 

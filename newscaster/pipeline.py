@@ -684,37 +684,49 @@ def _extract_audience_learned(formatted_date2, tf_result):
     aired = [j for j, (_h, brief) in enumerate(tf_result.side_story_briefs or [])
              if not brief_is_unverified(brief)]
     if aired:
-        briefs_text = ""
-        for k, j in enumerate(aired):
-            oh_headline, oh_brief = tf_result.side_story_briefs[j]
-            briefs_text += f"\n--- Story {k + 1} ---\nHeadline: {oh_headline}\n{oh_brief}\n"
-        prompt = OVERVIEW_AUDIENCE_LEARNED_PROMPT.format(side_story_briefs=briefs_text)
-        try:
-            response = get_llm_response(prompt, mode="light")
-            parsed = json.loads(response)
-            # Build slot→slug lookup for today's side stories
-            side_slot_to_slug = {}
-            for slug, arc in ledger["arcs"].items():
-                for ep in arc.get("episodes", []):
-                    if ep["date"] == formatted_date2 and ep["coverage"] == "side":
-                        side_slot_to_slug[ep["coverage_slot"]] = slug
-            for k, item in enumerate(parsed):
-                if k >= len(aired):
-                    break
-                j = aired[k]
-                item_learned = item.get("learned", [])
-                slug = side_slot_to_slug.get(j)
-                if slug:
-                    update_audience_learned(
-                        ledger, slug, formatted_date2, j,
-                        item_learned, "; ".join(item_learned)
-                    )
-                    print_and_write(f"Updated audience_learned for side arc '{slug}'")
-        except (json.JSONDecodeError, Exception) as e:
-            print_and_write(f"Failed to extract side story audience_learned: {e}")
+        _record_side_story_learned(formatted_date2, tf_result.side_story_briefs, aired, ledger)
 
     save_ledger(ledger)
     print_and_write("Saved ledger after audience_learned extraction")
+
+
+def _record_side_story_learned(formatted_date2, side_story_briefs, aired, ledger):
+    """Record what each aired roundup story told listeners, adding it to what they already knew.
+
+    A roundup mention used to replace the arc's audience_state with its own facts, so a story that had
+    led lost its main-segment facts (2026-12-07: 30 facts from the Dec 1 lead became 12 roundup facts).
+    aired[k] is the brief slot of prompt item k.
+    """
+    side_slot_to_slug = {}
+    for slug, arc in ledger["arcs"].items():
+        for ep in arc.get("episodes", []):
+            if ep["date"] == formatted_date2 and ep["coverage"] == "side":
+                side_slot_to_slug[ep["coverage_slot"]] = slug
+    briefs_text = ""
+    for k, j in enumerate(aired):
+        oh_headline, oh_brief = side_story_briefs[j]
+        prior = (ledger["arcs"].get(side_slot_to_slug.get(j), {}).get("audience_state") or "").strip()
+        known = f"What listeners already knew: {prior}\n" if prior else ""
+        briefs_text += f"\n--- Story {k + 1} ---\nHeadline: {oh_headline}\n{known}{oh_brief}\n"
+    prompt = OVERVIEW_AUDIENCE_LEARNED_PROMPT.format(side_story_briefs=briefs_text)
+    try:
+        parsed = json.loads(get_llm_response(prompt, mode="light"))
+        for k, item in enumerate(parsed):
+            if k >= len(aired):
+                break
+            j = aired[k]
+            slug = side_slot_to_slug.get(j)
+            if not slug:
+                continue
+            item_learned = item.get("learned", [])
+            prior = (ledger["arcs"][slug].get("audience_state") or "").strip()
+            state = str(item.get("state") or "").strip()
+            if not state:   # never lose what listeners already knew
+                state = "; ".join(x for x in [prior, "; ".join(item_learned)] if x)
+            update_audience_learned(ledger, slug, formatted_date2, j, item_learned, state)
+            print_and_write(f"Updated audience_learned for side arc '{slug}'")
+    except (json.JSONDecodeError, Exception) as e:
+        print_and_write(f"Failed to extract side story audience_learned: {e}")
 
 
 def write_scripts(formatted_date, formatted_date2, formatted_date3, voices_list, tf_result=None):
