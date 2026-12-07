@@ -778,7 +778,7 @@ def write_scripts(formatted_date, formatted_date2, formatted_date3, voices_list,
         )
 
 
-def write_opinion_scripts(formatted_date, formatted_date2, formatted_date3):
+def write_opinion_scripts(formatted_date, formatted_date2, formatted_date3, tf_result=None):
     """Stage 2 on an opinion Sunday: the opinion segment, then the intro and outro around it.
 
     If the writer fails twice the episode still airs, as intro, roundup and outro: main2.bash's
@@ -807,6 +807,10 @@ def write_opinion_scripts(formatted_date, formatted_date2, formatted_date3):
         print_and_write("OPINION FAILURE: airing the roundup without an opinion piece")
         with open('episode_titles/{}.txt'.format(formatted_date2), 'w', encoding='utf-8') as f:
             f.write("The week's headlines")
+
+    # The roundup airs on Sunday too, so record what it told listeners; skipping this let Monday's show
+    # tell a Sunday roundup story again as news (2026-12-07).
+    _extract_audience_learned(formatted_date2, tf_result)
 
     weather_string = get_daily_temp()
     intro1, intro2 = opinion_intro(formatted_date3, weather_string, piece)
@@ -880,7 +884,7 @@ def main():
     try:
         tf_result = gather_news(formatted_date, formatted_date2)
         if getattr(tf_result, "opinion", False):
-            write_opinion_scripts(formatted_date, formatted_date2, formatted_date3)
+            write_opinion_scripts(formatted_date, formatted_date2, formatted_date3, tf_result=tf_result)
         else:
             write_scripts(formatted_date, formatted_date2, formatted_date3, voices_list, tf_result=tf_result)
         try:

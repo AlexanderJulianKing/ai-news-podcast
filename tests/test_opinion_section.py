@@ -466,3 +466,18 @@ def test_the_pitch_sees_what_each_story_was_about_on_every_day(tmp_path, monkeyp
     assert "## 2026_12_03" in digest and "## 2026_12_04" in digest
     assert "this could be the year that changes" in digest
     assert "held more than eight hundred pregnant women" in digest
+
+
+def test_an_opinion_sunday_records_what_the_roundup_told_listeners(tmp_path, monkeypatch):
+    """2026-12-07: Sunday's roundup item on the OpenAI-Anthropic cryptography statement was never recorded as
+    heard (no Sunday since Nov 15 recorded any), so Monday's show told it again as news."""
+    monkeypatch.chdir(tmp_path)
+    pipeline._ensure_output_dirs()
+    tf = SimpleNamespace(opinion=True)
+    with patch.object(opinion, "write_opinion", return_value={"title": "T", "teaser": "t"}), \
+         patch.object(pipeline, "index_day", return_value=0), \
+         patch.object(pipeline, "get_daily_temp", return_value="sunny"), \
+         patch.object(pipeline, "opinion_intro", return_value=("i1", "i2")), \
+         patch.object(pipeline, "_extract_audience_learned") as extract:
+        pipeline.write_opinion_scripts("December 6, 2026", "2026_12_06", "December 6", tf_result=tf)
+    extract.assert_called_once_with("2026_12_06", tf)
