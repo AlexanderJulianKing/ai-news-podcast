@@ -274,8 +274,8 @@ def weather_example(which=None, day=None):
 
 INTRO_PROMPT_TEMPLATE = (
     "Pretend you are a scriptwriter for a daily news podcast called Alex's News. Write the text that the anchor will read "
-    "for the preview of the news to come based on the stories given. Note that the anchor has already said \"{intro1}\", "
-    "so do not include that greeting or any greeting of any kind. Today is {date}, but do not mention this unless it is a "
+    "for the preview of the news to come based on the stories given. The anchor reads it straight after the show's "
+    "opening line, so your first words are the weather sentence. Today is {date}, but do not mention this unless it is a "
     "holiday. If it is a holiday, you should mention that it is one. Do not include dashes. Begin by talking about the fact "
     "that {weather} Keep every temperature and every place name. Mention rain only if that sentence mentions it. Then, briefly mention the upcoming stories that will be covered in the episode, which are listed below. "
     "Try to paraphrase the headlines instead of quoting them verbatim. For example: \"What's China Bringing Back from the "

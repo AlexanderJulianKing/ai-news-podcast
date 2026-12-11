@@ -1,3 +1,4 @@
+import re
 from newscaster import edition
 from newscaster.llm import get_llm_response, call_with_default
 from newscaster.logging import print_and_write
@@ -41,12 +42,8 @@ def intro_writer(formatted_date, weather_string, topics, formatted_date2, storie
 
     headline_string = '\n'.join(headlines_by_slot[slot] for slot in sorted(headlines_by_slot)) + '\n'
 
-    intro2 = call_with_default(
-        f"On the program today, we have several stories. Stay with us. {headline_string}",
-        headline_string,
-        system_prompt=intro_prompt,
-        _log_label='intro2-narration',
-    )
+    intro2 = _narrate(f"On the program today, we have several stories. Stay with us. {headline_string}",
+                      headline_string, intro_prompt)
     return intro1, intro2
 
 
@@ -60,6 +57,20 @@ def opinion_intro(formatted_date, weather_string, piece):
         lineup = f"Our Sunday opinion section: {piece['teaser']}\nThen the rest of the news in our roundup.\n"
     else:
         lineup = "This Sunday, the latest headlines in our roundup.\n"
-    intro2 = call_with_default(f"On the program today: {lineup}", lineup,
-                               system_prompt=intro_prompt, _log_label='intro2-narration')
+    intro2 = _narrate(f"On the program today: {lineup}", lineup, intro_prompt)
     return intro1, intro2
+
+
+# Grace has just greeted; a second greeting aired as "Good evening, I mean, let's get started" (11-18 pm,
+# 12-03 pm) and "Good evening, but we already had that covered" (12-10 pm).
+_GREETS = re.compile(r"^\W*(good (morning|evening|afternoon|day)|hello|hi|welcome)\b", re.I)
+
+
+def _narrate(default, user_prompt, intro_prompt, attempts=3):
+    """The weather-and-lineup line, rewritten if it opens with a greeting (the last try is kept if all do)."""
+    for _ in range(attempts):
+        text = call_with_default(default, user_prompt, system_prompt=intro_prompt, _log_label='intro2-narration')
+        if not _GREETS.match(text):
+            return text
+        print_and_write(f"Intro line opened with a greeting; rewriting: {text[:80]!r}")
+    return text
