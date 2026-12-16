@@ -97,7 +97,8 @@ def test_each_run_writes_one_cost_line(tmp_path, monkeypatch):
     costs.write_run_summary("2026_10_29")
     prefix, rec = rows[0]
     assert prefix == "run_costs" and rec["key"] == "2026_10_29"
-    assert rec["total_usd"] == 0.78 and rec["by_item"]["llm: claude-opus-5-5"]["calls"] == 2
+    # The 1,000 Chirp characters fall inside the month's free million, so only the LLM calls cost money.
+    assert rec["total_usd"] == 0.75 and rec["by_item"]["llm: claude-opus-5-5"]["calls"] == 2
 
 
 def test_the_fact_check_cuts_an_unsupported_claim_from_a_main_story(tmp_path, monkeypatch):
