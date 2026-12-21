@@ -72,7 +72,11 @@ STANDARD_MODEL = "openai/gpt-6-luna"
 STANDARD_REASONING_EFFORT = "low"
 ADVANCED_MODEL = "openai/gpt-6-luna"
 ADVANCED_REASONING_EFFORT = "medium"
-HEAVY_MODEL = "claude-opus-5-5"
+HEAVY_MODEL = "claude-opus-5-6"   # from 2026-12-21; same price as Opus 5.5
+# Opus 5.6 refuses more cryptography and AI-research requests than 5.5 (Anthropic's migration guide,
+# 2026-12-21), and the show covers both. A refused request goes once to a model Anthropic permits as its
+# fallback, before the router's retries and the GPT backup.
+CLAUDE_REFUSAL_FALLBACK = {"claude-opus-5-6": "claude-opus-5-5"}
 # Opus effort for routine judgment calls (router mode "routine"): the research
 # controller, the AI-watch filter and the fact-check editor's proposals. Triage,
 # Tier 3 picks and segment scripts stay on "heavy" (effort high). 2026-10-02.

@@ -109,8 +109,8 @@ each mode to a model, and the models are set in `newscaster/config.py`.
 | standard | GPT-6 Luna, low reasoning | Reading pages, the roundup script, headlines, story synthesis, evidence contracts |
 | haiku | Claude Haiku 5.5, low effort (Luna as backup) | Article summaries, the background-fact check (since 2026-10-10; `benchmarks/haiku_vs_luna/`) |
 | advanced | GPT-6 Luna, medium reasoning | Harder synthesis, the faithfulness fact check |
-| heavy | Claude Opus 5.5, high effort | Triage, story selection, segment scripts |
-| routine | Claude Opus 5.5, medium effort | The research controller, the AI watch test, proposed script fixes |
+| heavy | Claude Opus 5.6, high effort | Triage, story selection, segment scripts |
+| routine | Claude Opus 5.6, medium effort | The research controller, the AI watch test, proposed script fixes |
 | adversary | GPT-6.1 Sol, high reasoning | Challenges the research loop and approves script fixes |
 | tagger | GPT-6.1 Sol, medium reasoning | Marks headlines as new, update or repeat |
 | plus | Gemini 3.1 Pro | 2 of the 8 backup follow-up questions (only if the research loop crashes) |

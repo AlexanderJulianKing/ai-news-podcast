@@ -2,6 +2,7 @@ import anthropic
 import httpx
 
 import newscaster.config as _config
+from newscaster.logging import print_and_write
 from newscaster.llm.errors import (
     LLMMalformedResponseError,
     classify,
@@ -9,6 +10,14 @@ from newscaster.llm.errors import (
 
 
 _ANTHROPIC_PRICING_PER_MTOK = {
+    # Opus 5.6: same rates as Opus 5.5 (platform.claude.com pricing page, checked 2026-12-21).
+    "claude-opus-5-6": {
+        "input": 4.00,
+        "output": 20.00,
+        "cache_write_5m": 5.00,
+        "cache_write_1h": 8.00,
+        "cache_read": 0.20,
+    },
     # Opus 5.5: $4/$20 is the OpenRouter list price (2026-09-22); the cache rates assume the usual
     # 1.25x / 2x / 0.1x multipliers and are not verified.
     "claude-opus-5-5": {
@@ -123,7 +132,7 @@ def _create_message(client, **kwargs):
 
 # Put this between the part of a prompt that repeats across calls and the part that
 # changes. Claude caches everything before it for an hour (cache reads cost 5% of the
-# input price on Opus 5.5); other providers get the marker replaced by a newline.
+# input price on Opus 5.5 and 5.6); other providers get the marker replaced by a newline.
 CACHE_BREAK = "\n<<<CACHE_BREAK>>>\n"
 # Same, with the 5-minute cache: cheaper to write (1.25x input vs 2x), for repeats within minutes.
 # The fact-check editor's rounds on one script come minutes apart (2026-10-18).
@@ -184,6 +193,15 @@ def claude(user_prompt, model_to_use="claude-sonnet-4-20250514", system_prompt='
     except Exception as e:
         cls = classify(e)
         raise cls(str(e), provider='anthropic', model=model_to_use) from e
+
+    if getattr(message, "stop_reason", None) == "refusal":
+        backup = _config.CLAUDE_REFUSAL_FALLBACK.get(model_to_use)
+        if backup:
+            print_and_write(f"LLM-REFUSAL [{model_to_use}]: refused; asking {backup}")
+            return claude(user_prompt, backup, system_prompt, include_usage=include_usage, effort=effort,
+                          max_tokens=max_tokens)
+        raise LLMMalformedResponseError(f"Claude {model_to_use} refused the request",
+                                        provider='anthropic', model=model_to_use)
 
     if getattr(message, "stop_reason", None) == "max_tokens":
         usage = getattr(message, "usage", None)

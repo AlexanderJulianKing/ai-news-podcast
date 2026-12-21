@@ -605,12 +605,12 @@ HEADLINE_MAKER_PROMPT = 'Please make a headline for the given story.'
 
 
 OUTRO_TEMPLATE = (
-    "That's all we have for now. Today's episode was made by Alexander King with Claude Opus five point five, "
+    "That's all we have for now. Today's episode was made by Alexander King with Claude Opus five point six, "
     "GPT six Luna, GPT six point one Sol, Gemini, and Google Cloud Text-to-Speech. "
     "I hope you have a great day. I'll see you tomorrow, Alex."
 )
 EVENING_OUTRO_TEMPLATE = (
-    "That's all we have for this evening. Tonight's episode was made by Alexander King with Claude Opus five point five, "
+    "That's all we have for this evening. Tonight's episode was made by Alexander King with Claude Opus five point six, "
     "GPT six Luna, GPT six point one Sol, Gemini, and Google Cloud Text-to-Speech. "
     "Drive safe and have a good evening. I'll see you tomorrow morning, Alex."
 )

@@ -47,7 +47,7 @@ Most LLM calls name a tier, and one router maps tiers to models. As of 2026-10-1
 
 | Tier | Model | Main jobs |
 |---|---|---|
-| heavy / routine | Claude Opus 5.5 | Story selection and segment scripts (high effort); research controller, AI watch and script fixes (medium effort) |
+| heavy / routine | Claude Opus 5.6 | Story selection and segment scripts (high effort); research controller, AI watch and script fixes (medium effort) |
 | standard / advanced | GPT-6 Luna | Reading front pages, research answers, web briefs, faithfulness check, roundup script |
 | haiku | Claude Haiku 5.5 | Article summaries, background-fact check, research lookups (with tools) |
 | tagger / adversary / fallback | GPT-6.1 Sol | Marking repeats, challenging research, approving fixes, backup for any failed call |

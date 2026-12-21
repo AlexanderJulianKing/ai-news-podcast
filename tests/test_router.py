@@ -46,7 +46,7 @@ def test_routing(mode, grounding, url_context, expected_provider):
             assert result == 'gemini_response'
         elif expected_provider == 'anthropic':
             mock_claude.assert_called_once()
-            assert mock_claude.call_args[0][1] == ('claude-haiku-5-5' if mode == 'light' else 'claude-opus-5-5')
+            assert mock_claude.call_args[0][1] == ('claude-haiku-5-5' if mode == 'light' else 'claude-opus-5-6')
             mock_gemini.assert_not_called()
             mock_openrouter.assert_not_called()
             assert result == 'claude_response'
@@ -130,4 +130,4 @@ def test_headline_triage_runs_on_opus_at_low_effort():
     # high run did (national top 10: 0.76 vs 0.76), for ~15% less. The output is the scored list itself.
     from newscaster.llm import router
     spec = router._select_primary("triage", False, False)
-    assert spec["provider"] == "anthropic" and spec["model"] == "claude-opus-5-5" and spec["effort"] == "low"
+    assert spec["provider"] == "anthropic" and spec["model"] == "claude-opus-5-6" and spec["effort"] == "low"

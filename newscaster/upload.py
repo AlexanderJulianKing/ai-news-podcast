@@ -152,14 +152,14 @@ def initialize_upload(youtube, options):
     titles_content = read_episode_titles(episode_file)
 
     real_description = (
-        f"{titles_content}.\nDaily News. Always ad-free. \nMade by Alex using Claude Opus 5.5, GPT-6 Luna, GPT-6.1 Sol, Gemini, and Google Cloud Text to speech. \n\n"
+        f"{titles_content}.\nDaily News. Always ad-free. \nMade by Alex using Claude Opus 5.6, GPT-6 Luna, GPT-6.1 Sol, Gemini, and Google Cloud Text to speech. \n\n"
         "I made this podcast to give me the news each morning as I get ready for the day, plus an evening edition on weekdays for the drive home. I wanted to stay informed about the world, but there are a lot of stories highlighted by media outlets that aren\'t important to the world, relevant to my life, or interesting. In the interest of making money, these media outlets will sensationalize stories and amplify negativity, which is what keeps eyeballs and therefore ad revenue.\n"
         "So I made a news podcast that circumvents these perverse incentives and distills out the important stories. \n"
         "Every day, an LLM will pick out news stories: one it deems the most important to the american people, and one it deems the most important to the average Californian. Additionally, it briefly goes over other stories that may be of general interest. \n\n"
     )
     if first_title.startswith("Opinion:"):
         real_description += ("On Sundays an opinion piece replaces the two main stories. It is an argument, written by "
-                             "Claude Opus 5.5 from sourced research and fact-checked, not news reporting.\n\n")
+                             "Claude Opus 5.6 from sourced research and fact-checked, not news reporting.\n\n")
     print('real_description', type(real_description), real_description)
 
     tags_prompt = "Based on this description, please make 6 tags for a YouTube video with a mix of broad tags and specific tags. For example: Broad tags: 'fitness', 'workouts' Specific tags: 'how to do a pushup', 'proper pushup form'. Only give the tags and separate by comma.\n\nDescription: " + real_description
