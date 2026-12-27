@@ -76,11 +76,16 @@ HEAVY_MODEL = "claude-opus-5-6"   # from 2026-12-21; same price as Opus 5.5
 # Opus 5.6 refuses more cryptography and AI-research requests than 5.5 (Anthropic's migration guide,
 # 2026-12-21), and the show covers both. A refused request goes once to a model Anthropic permits as its
 # fallback, before the router's retries and the GPT backup.
-CLAUDE_REFUSAL_FALLBACK = {"claude-opus-5-6": "claude-opus-5-5"}
+CLAUDE_REFUSAL_FALLBACK = {"claude-opus-5-6": "claude-opus-5-5", "claude-sonnet-5-6": "claude-sonnet-5-5"}
 # Opus effort for routine judgment calls (router mode "routine"): the research
 # controller, the AI-watch filter and the fact-check editor's proposals. Triage,
 # Tier 3 picks and segment scripts stay on "heavy" (effort high). 2026-10-02.
 ROUTINE_EFFORT = "medium"
+# The research controller (router mode "controller") on Sonnet 5.6, a trial from 2026-12-27 at Alex's
+# request: half Opus's price ($2/$10), about $0.38 a show saved. Effort stays medium. Back to Opus:
+# set CONTROLLER_MODEL = HEAVY_MODEL.
+CONTROLLER_MODEL = "claude-sonnet-5-6"
+CONTROLLER_EFFORT = "medium"
 # Headline triage (Tier 1 and 1B, 2026-11-15): replayed on 10 real calls, low effort matched a high run's
 # shortlist as often as a second high run did; ~15% cheaper. Its ~10k output tokens are the scored list.
 TRIAGE_EFFORT = "low"

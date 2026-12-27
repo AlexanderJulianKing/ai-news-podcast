@@ -98,6 +98,9 @@ def _select_primary(mode, grounding, url_context):
     if mode == 'triage' and not needs_tools:   # the headline ratings: Opus writes a scored list, low effort is enough
         return {'provider': 'anthropic', 'model': _config.HEAVY_MODEL, 'effort': _config.TRIAGE_EFFORT}
 
+    if mode == 'controller' and not needs_tools:   # the research controller (Sonnet 5.6 trial, 2026-12-27)
+        return {'provider': 'anthropic', 'model': _config.CONTROLLER_MODEL, 'effort': _config.CONTROLLER_EFFORT}
+
     if mode == 'routine' and not needs_tools:
         return {'provider': 'anthropic', 'model': _config.HEAVY_MODEL, 'effort': _config.ROUTINE_EFFORT}
 
